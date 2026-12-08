@@ -48,7 +48,6 @@ skills/thesis-reviewer/
   scripts/lint_ja.py             表記・体裁の機械チェック
   scripts/annotate_pdf.py        元の PDF に下線とコメントを付けて別保存する
   LICENSE                        コピー先でもライセンスが分かるよう同梱
-scripts/check_layout.py          配布物の構成を検査する（開発用）
 ```
 
 ## 制限
