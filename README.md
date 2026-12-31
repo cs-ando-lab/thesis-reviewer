@@ -18,7 +18,7 @@ Mistral Vibe CLI でプロジェクトに置く場合は、その作業ディレ
 ## 必要なもの
 
 - Python 3.9 以上
-- PDF を扱う場合: `python -m pip install pymupdf`（読み取りだけなら `pypdf` でもよい）
+- PDF を扱う場合: `python -m pip install pymupdf`（本文の読み取りだけなら `pypdf` でもよい。図表の画像化と注釈付き PDF には `pymupdf` が要る）
 
 ## 使い方
 
@@ -29,6 +29,8 @@ thesis-reviewer スキルでこの論文を添削して: thesis/main.tex
 ```
 
 PDF 上で読みたい場合は、元の PDF を渡して「注釈付きPDFも出力して」と添える。原文を特定できた箇所には赤い下線が付き、PDF ビューアのコメント欄で指摘を読める。位置を特定できない指摘は、該当ページの左上にコメントが付く。
+
+引用した文献の PDF も渡すと、その文献が本文の主張を支えているかを確かめる。
 
 ## 書式の規定に合わせる
 
@@ -43,9 +45,14 @@ skills/thesis-reviewer/
   references/default-profile.md  書式の既定値
   references/comment-style.md    指摘の形式と口調
   references/pdf-annotations.md  注釈付き PDF の出力手順
+  references/citation-check.md   引用文献の PDF で主張の裏付けを確かめる手順
   references/sources.md          参考にした公開資料
   scripts/extract_text.py        PDF / TeX から場所付きの本文を作る
-  scripts/lint_ja.py             表記・体裁の機械チェック
+  scripts/lint_ja.py             表記・体裁、引用と図表番号の対応の機械チェック
+  scripts/cross_checks.py        図表番号、伝聞の出典、表記ゆれなど、離れた箇所を突き合わせる（lint_ja.py が呼ぶ）
+  scripts/render_pages.py        図表のあるページを画像にする
+  scripts/check_numbers.py       概要と結論の数値の出どころを探し、計算をやり直す
+  scripts/check_quotes.py        指摘に引用した原文が論文にあるかを確かめる
   scripts/annotate_pdf.py        元の PDF に下線とコメントを付けて別保存する
   LICENSE                        コピー先でもライセンスが分かるよう同梱
 ```

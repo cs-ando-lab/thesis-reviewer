@@ -38,36 +38,34 @@ def read_comments(path, page_count):
         yield Comment(page, quote, comment.strip())
 
 
-def text_blocks(page, pdf):
-    """Keep each character alongside the span and direction needed for its quad."""
+def page_chars(page, pdf):
+    """Keep each character of the page alongside the span and direction needed for its quad.
+
+    upLaTeX makes every line its own block, so a quote is searched for in the whole page.
+    """
     flags = pdf.TEXTFLAGS_RAWDICT & ~pdf.TEXT_PRESERVE_IMAGES
+    chars = []
     for block in page.get_text("rawdict", flags=flags)["blocks"]:
-        chars = []
         for line in block.get("lines", []):
             for span in line["spans"]:
                 for char in span["chars"]:
                     if not char["c"].isspace():
                         chars.append((line["dir"], span, char))
-        if chars:
-            yield "".join(char["c"] for _, _, char in chars), chars
+    return chars
 
 
-def find_quads(blocks, quote, pdf):
+def find_quads(chars, quote, pdf):
     target = "".join(quote.split())
     if not target:
         return []
 
-    match = None
-    for text, chars in blocks:
-        start = text.find(target)
-        if start < 0:
-            continue
-        if match is not None or text.find(target, start + 1) >= 0:
-            return []
-        match = chars[start:start + len(target)]
+    text = "".join(char["c"] for _, _, char in chars)
+    start = text.find(target)
+    if start < 0 or text.find(target, start + 1) >= 0:
+        return []
 
     quads = []
-    for _, group in groupby(match or [], key=lambda item: id(item[1])):
+    for _, group in groupby(chars[start:start + len(target)], key=lambda item: id(item[1])):
         span_chars = list(group)
         direction, span, _ = span_chars[0]
         quad = pdf.recover_span_quad(direction, span, [char for _, _, char in span_chars])
@@ -81,10 +79,10 @@ def annotate(document, comments_by_page, pdf):
     page_notes = []
     for number, comments in sorted(comments_by_page.items()):
         page = document[number - 1]
-        blocks = list(text_blocks(page, pdf)) if any(item.quote.strip() for item in comments) else []
+        chars = page_chars(page, pdf) if any(item.quote.strip() for item in comments) else []
         notes = []
         for item in comments:
-            quads = find_quads(blocks, item.quote, pdf)
+            quads = find_quads(chars, item.quote, pdf)
             if quads:
                 annotation = page.add_underline_annot(quads)
                 annotation.set_info(title=REVIEW_AUTHOR, content=item.comment)
